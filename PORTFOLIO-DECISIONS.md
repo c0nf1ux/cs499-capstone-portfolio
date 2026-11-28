@@ -1,6 +1,6 @@
 # Enhancement Decisions & Trade-Offs
 
-Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a specific fix here — what it is, why it's the right call over the alternatives, what it costs, and which CS-499 course outcome it serves.
+Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a specific fix here what it is, why it's the right call over the alternatives, what it costs, and which CS-499 course outcome it serves.
 
 ---
 
@@ -8,7 +8,7 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 ### 1. Benchmark `std::map` against a hash table
 
-**Decision:** Implement the same course lookup with a hash table, then benchmark load and search time against the existing `std::map` version — on the real catalog CSV, not synthetic data.
+**Decision:** Implement the same course lookup with a hash table, then benchmark load and search time against the existing `std::map` version on the real catalog CSV, not synthetic data.
 
 **Why:** The current O(log n) claim has never been tested against the O(1)-average alternative. A complexity analysis that was never measured is a guess wearing a citation.
 
@@ -20,7 +20,7 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 **Decision:** Replace the plain-string prerequisite list with a directed graph and implement cycle detection plus topological sort.
 
-**Why:** Right now, two courses requiring each other, or a prerequisite chain that never resolves, gets printed as if it were valid — the program has no way to notice. Cycle detection turns an associative-array lookup into a real graph algorithm that can actually flag an unsatisfiable or circular chain instead of silently printing nonsense.
+**Why:** Right now, two courses requiring each other, or a prerequisite chain that never resolves, gets printed as if it were valid; the program has no way to notice. Cycle detection turns an associative-array lookup into a real graph algorithm that can actually flag an unsatisfiable or circular chain instead of silently printing nonsense.
 
 **Trade-off:** A meaningfully larger data-structure change than the other fixes here, but it's the only way to turn "this would print a broken chain" into "this catches a broken chain."
 
@@ -40,9 +40,9 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 **Decision:** Replace the raw menu literals (`case 1`, `case 2`...) with a named enum, and add `cin.clear()`/`cin.ignore()` around the input read.
 
-**Why:** This is the actual bug, not a style complaint — a non-numeric menu input currently locks the program into repeating "not a valid option" forever, because the failed `cin` state is never cleared.
+**Why:** This is the actual bug, not a style complaint a non-numeric menu input currently locks the program into repeating "not a valid option" forever, because the failed `cin` state is never cleared.
 
-**Trade-off:** Small, contained fix — low cost, removes a real infinite-loop defect.
+**Trade-off:** Small, contained fix low cost, removes a real infinite-loop defect.
 
 **Result:** Bad input gets rejected cleanly instead of hanging the program.
 
@@ -86,7 +86,7 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 **Decision:** Remove the hardcoded `root`/`root` JDBC credential and raw connection string, replace it with a repository pattern over externalized configuration, give `DocData` a real `toString()` (or a proper DTO), and either wire `read_document` into the actual request path or delete it.
 
-**Why:** This is the highest-severity finding in the whole artifact. The credential is a textbook default-admin pair in source control; the method that uses it is never called at all; and the one endpoint that's supposed to return data returns a default `Object.toString()` hash instead — it doesn't work, today, as written.
+**Why:** This is the highest-severity finding in the whole artifact. The credential is a textbook default-admin pair in source control; the method that uses it is never called at all; and the one endpoint that's supposed to return data returns a default `Object.toString()` hash instead it doesn't work, today, as written.
 
 **Trade-off:** The most invasive change in this category, but it's fixing the thing that's actually broken, not a hypothetical.
 
@@ -96,7 +96,7 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 **Decision:** Add real input validation and centralized exception handling (fixing the `printStackTrace` leak directly), fix the dead `business_name` filter parameter, rename `content`/`content2` to fields that describe what they hold, and make the OWASP Dependency Check plugin a hard build gate instead of a silent report.
 
-**Why:** Each of these is a checklist item the code currently fails outright — not stylistic — with the dependency-check gate being the one that prevents the *next* vulnerable dependency from landing unnoticed.
+**Why:** Each of these is a checklist item the code currently fails outright not stylistic with the dependency-check gate being the one that prevents the *next* vulnerable dependency from landing unnoticed.
 
 **Trade-off:** Incremental, low-risk changes; the build-gate change has the side effect of occasionally blocking a build on a dependency bump, which is the point.
 
@@ -130,9 +130,9 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 ### 2. One credential, in one place, read from the environment
 
-**Decision:** Move the connection string and all credentials into environment variables — not just the password, but `HOST`, `PORT`, `DB`, and `COL` too — and, just as importantly, make the dashboard notebook read that *same* environment variable instead of carrying its own separate hardcoded copy.
+**Decision:** Move the connection string and all credentials into environment variables not just the password, but `HOST`, `PORT`, `DB`, and `COL` too and, just as importantly, make the dashboard notebook read that *same* environment variable instead of carrying its own separate hardcoded copy.
 
-**Why:** The password currently exists hardcoded in two files that can only be kept in sync by a human remembering both exist. They've already drifted (the notebook's constructor call doesn't even match the class's actual signature anymore). Fixing only the field that "looks worst" leaves the duplication — the real risk — untouched.
+**Why:** The password currently exists hardcoded in two files that can only be kept in sync by a human remembering both exist. They've already drifted (the notebook's constructor call doesn't even match the class's actual signature anymore). Fixing only the field that "looks worst" leaves the duplication the real risk untouched.
 
 **Trade-off:** This is the one enhancement here that's genuinely about discipline over difficulty: the technical change is simple, but it only works if both files are actually updated to the same source of truth.
 
@@ -142,7 +142,7 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 **Decision:** Add indexes on the fields the dashboard filters and sorts on, then measure query time before and after on the full ~10,000-record dataset.
 
-**Why:** Every query currently runs against the raw collection with no indexing — flagged in the project's own README previously and never acted on.
+**Why:** Every query currently runs against the raw collection with no indexing flagged in the project's own README previously and never acted on.
 
 **Trade-off:** Index maintenance overhead on writes, in exchange for query performance that's measured rather than assumed.
 
@@ -160,7 +160,7 @@ Each finding in [PORTFOLIO-CODE-REVIEW.md](PORTFOLIO-CODE-REVIEW.md) gets a spec
 
 ### 5. Logging around every database operation
 
-**Decision:** Add an audit trail for every database read/write — who, what, when.
+**Decision:** Add an audit trail for every database read/write: who, what, when.
 
 **Why:** There's currently no record of any database operation at all.
 
